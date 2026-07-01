@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>โปรแกรมคำนวณเวลาและวันที่</title>
+    <!-- เรียกใช้ Tailwind CSS สำหรับตกแต่ง -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ส่วน CSS ที่แยกออกมา */
+        body {
+            font-family: 'Prompt', sans-serif;
+            margin: 0;
+            padding: 0;
+            /* แอนิเมชันเปลี่ยนสีพื้นหลังพาสเทลแบบรุ้ง */
+            animation: rainbow-bg 15s ease infinite;
+            background: linear-gradient(124deg, #ffc8dd, #ffafcc, #bde0fe, #a2d2ff, #cdb4db);
+            background-size: 600% 600%;
+        }
+
+        @keyframes rainbow-bg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .result-box {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="text-gray-800 p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto">
+        <header class="text-center mb-8 bg-white/60 p-6 rounded-3xl backdrop-blur-sm shadow-lg">
+            <h1 class="text-3xl md:text-4xl font-semibold text-blue-700 mb-2">⏳ โปรแกรมคำนวณเวลาและวันที่</h1>
+            <p class="text-gray-600">คำนวณอัตโนมัติ (Real-time) จัดการเรื่องชั่วโมงงานและส่วนต่างวันเดือนปี</p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- ========================================== -->
+            <!-- ส่วนที่ 1-3: คำนวณชั่วโมงงานและเวลา -->
+            <!-- ========================================== -->
+            <div class="bg-white/70 backdrop-blur-sm rounded-2xl shadow-sm border border-white/50 p-6">
+                <div class="flex items-center mb-4 text-blue-700">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <h2 class="text-xl font-medium">จัดการเวลาและชั่วโมงงาน</h2>
+                </div>
+
+                <!-- 1. เวลาลบเวลา -->
+                <div class="mb-6 bg-white/50 p-4 rounded-xl">
+                    <h3 class="text-sm font-medium text-gray-700 mb-3">1. เวลาลบเวลา (หาจำนวนชั่วโมง)</h3>
+                    <div class="flex space-x-2 items-center">
+                        <div class="w-1/2">
+                            <label class="block text-xs text-gray-600 mb-1">เวลาเริ่ม</label>
+                            <input type="time" id="timeStart" class="w-full border-gray-300 rounded-lg p-2 border focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <span class="text-gray-400 mt-5">-</span>
+                        <div class="w-1/2">
+                            <label class="block text-xs text-gray-600 mb-1">เวลาสิ้นสุด</label>
+                            <input type="time" id="timeEnd" class="w-full border-gray-300 rounded-lg p-2 border focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+                    <div id="timeDiffResult" class="result-box hidden mt-4 p-3 bg-blue-100/70 text-blue-900 rounded-lg text-center font-medium"></div>
+                </div>
+
+                <!-- 2. เวลาตั้ง ลบด้วยชั่วโมง -->
+                <div class="mb-6 bg-white/50 p-4 rounded-xl">
+                    <h3 class="text-sm font-medium text-gray-700 mb-3">2. เวลาตั้ง ลบด้วยระยะเวลา</h3>
+                    <div class="flex space-x-2 items-center">
+                        <div class="w-1/2">
+                            <label class="block text-xs text-gray-600 mb-1">เวลาตั้งต้น</label>
+                            <input type="time" id="baseTime" class="w-full border-gray-300 rounded-lg p-2 border focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <span class="text-gray-400 mt-5">-</span>
+                        <div class="w-1/2">
+                            <label class="block text-xs text-gray-600 mb-1">เวลาที่ต้องการหัก</label>
+                            <input type="time" id="subDuration" class="w-full border-gray-300 rounded-lg p-2 border focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+                    <div id="subTimeResult" class="result-box hidden mt-4 p-3 bg-blue-100/70 text-blue-900 rounded-lg text-center font-medium"></div>
+                </div>
+
+                <!-- 3. เวลาตั้ง บวกด้วยชั่วโมง -->
+                <div class="bg-white/50 p-4 rounded-xl">
+                    <h3 class="text-sm font-medium text-gray-700 mb-3">3. เวลาตั้ง บวกด้วยระยะเวลา</h3>
+                    <div class="flex space-x-2 items-center">
+                        <div class="w-1/2">
+                            <label class="block text-xs text-gray-600 mb-1">เวลาตั้งต้น</label>
+                            <input type="time" id="addBaseTime" class="w-full border-gray-300 rounded-lg p-2 border focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <span class="text-gray-400 mt-5">+</span>
+                        <div class="w-1/2">
+                            <label class="block text-xs text-gray-600 mb-1">เวลาที่ต้องการบวก</label>
+                            <input type="time" id="addDuration" class="w-full border-gray-300 rounded-lg p-2 border focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+                    <div id="addTimeResult" class="result-box hidden mt-4 p-3 bg-blue-100/70 text-blue-900 rounded-lg text-center font-medium"></div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- ส่วนที่ 4: คำนวณวันเดือนปี -->
+            <!-- ========================================== -->
+            <div class="bg-white/70 backdrop-blur-sm rounded-2xl shadow-sm border border-white/50 p-6">
+                <div class="flex items-center mb-4 text-emerald-700">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <h2 class="text-xl font-medium">คำนวณส่วนต่าง วัน/เดือน/ปี</h2>
+                </div>
+
+                <div class="bg-white/50 p-4 rounded-xl h-full">
+                    <p class="text-sm text-gray-600 mb-4">หาส่วนต่างระหว่าง 2 วันที่ ออกมาเป็นจำนวน ปี เดือน และวัน (คำนวณทันทีเมื่อเลือกวันที่)</p>
+                    
+                    <div class="space-y-4 mb-5">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">วันที่เริ่มต้น</label>
+                            <input type="date" id="dateStart" class="w-full border-gray-300 rounded-lg p-2 border focus:ring-emerald-500 focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">วันที่สิ้นสุด</label>
+                            <input type="date" id="dateEnd" class="w-full border-gray-300 rounded-lg p-2 border focus:ring-emerald-500 focus:border-emerald-500">
+                        </div>
+                    </div>
+                    
+                    <div id="dateDiffResult" class="result-box hidden mt-4 p-4 bg-emerald-100/70 text-emerald-900 rounded-lg text-center">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    
+    <div style="margin-top:2rem;padding:1.5rem 16px;text-align:center;">
+        <div style="font-size:14px;font-weight:600;letter-spacing:1px; color:#4b5563;">⚡️ Design & System by PEA Buachet เขตชายแดน ⚡️</div>
+    </div>
+
+    <script>
+        window.onload = () => {
+            document.getElementById('timeStart').addEventListener('input', calculateTimeDiff);
+            document.getElementById('timeEnd').addEventListener('input', calculateTimeDiff);
+            document.getElementById('baseTime').addEventListener('input', calculateSubTime);
+            document.getElementById('subDuration').addEventListener('input', calculateSubTime);
+            document.getElementById('addBaseTime').addEventListener('input', calculateAddTime);
+            document.getElementById('addDuration').addEventListener('input', calculateAddTime);
+            document.getElementById('dateStart').addEventListener('input', calculateDateDiff);
+            document.getElementById('dateEnd').addEventListener('input', calculateDateDiff);
+        };
+
+        function calculateTimeDiff() {
+            const t1 = document.getElementById('timeStart').value;
+            const t2 = document.getElementById('timeEnd').value;
+            const resBox = document.getElementById('timeDiffResult');
+            if (!t1 || !t2) { resBox.classList.add('hidden'); return; }
+            const [h1, m1] = t1.split(':').map(Number);
+            const [h2, m2] = t2.split(':').map(Number);
+            let diffMins = (h2 * 60 + m2) - (h1 * 60 + m1);
+            if (diffMins < 0) diffMins += 24 * 60;
+            const outH = Math.floor(diffMins / 60);
+            const outM = diffMins % 60;
+            const decimalHours = (diffMins / 60).toFixed(2);
+            let resultHTML = `<div class="text-sm text-gray-600 mb-1">ระยะเวลาทั้งหมด:</div><div class="text-2xl font-bold mb-2">${outH} <span class="text-base font-normal">ชม.</span> ${outM} <span class="text-base font-normal">นาที</span></div><div class="text-sm text-blue-900 bg-blue-200/50 inline-block px-3 py-1 rounded-full">รูปแบบทศนิยม: <span class="font-bold">${decimalHours}</span> ชั่วโมง</div>`;
+            showResult(resBox, resultHTML, 'blue');
+        }
+
+        function calculateSubTime() {
+            const t = document.getElementById('baseTime').value;
+            const d = document.getElementById('subDuration').value;
+            const resBox = document.getElementById('subTimeResult');
+            if (!t || !d) { resBox.classList.add('hidden'); return; }
+            const [h1, m1] = t.split(':').map(Number);
+            const [h2, m2] = d.split(':').map(Number);
+            let totalMins = (h1 * 60 + m1) - (h2 * 60 + m2);
+            if (totalMins < 0) totalMins += 24 * 60;
+            const outH = String(Math.floor(totalMins / 60)).padStart(2, '0');
+            const outM = String(totalMins % 60).padStart(2, '0');
+            showResult(resBox, `<div class="text-sm text-gray-600 mb-1">เวลาใหม่คือ:</div> <span class="text-2xl font-bold">${outH}:${outM}</span> น.`, 'blue');
+        }
+
+        function calculateAddTime() {
+            const t = document.getElementById('addBaseTime').value;
+            const d = document.getElementById('addDuration').value;
+            const resBox = document.getElementById('addTimeResult');
+            if (!t || !d) { resBox.classList.add('hidden'); return; }
+            const [h1, m1] = t.split(':').map(Number);
+            const [h2, m2] = d.split(':').map(Number);
+            let totalMins = (h1 * 60 + m1) + (h2 * 60 + m2);
+            totalMins = totalMins % (24 * 60);
+            const outH = String(Math.floor(totalMins / 60)).padStart(2, '0');
+            const outM = String(totalMins % 60).padStart(2, '0');
+            showResult(resBox, `<div class="text-sm text-gray-600 mb-1">เวลาใหม่คือ:</div> <span class="text-2xl font-bold">${outH}:${outM}</span> น.`, 'blue');
+        }
+
+        function calculateDateDiff() {
+            const d1Str = document.getElementById('dateStart').value;
+            const d2Str = document.getElementById('dateEnd').value;
+            const resBox = document.getElementById('dateDiffResult');
+            if (!d1Str || !d2Str) { resBox.classList.add('hidden'); return; }
+            let start = new Date(d1Str);
+            let end = new Date(d2Str);
+            if (start > end) { [start, end] = [end, start]; }
+            let years = end.getFullYear() - start.getFullYear();
+            let months = end.getMonth() - start.getMonth();
+            let days = end.getDate() - start.getDate();
+            if (days < 0) { months--; const prevMonth = new Date(end.getFullYear(), end.getMonth(), 0); days += prevMonth.getDate(); }
+            if (months < 0) { years--; months += 12; }
+            let resultHTML = `<div class="font-medium mb-2 text-emerald-900">ระยะห่างทั้งหมด:</div><div class="text-lg bg-white/50 py-3 rounded-lg border border-emerald-100"><span class="font-bold text-3xl text-emerald-700">${years}</span> ปี <span class="font-bold text-3xl text-emerald-700 ml-2">${months}</span> เดือน <span class="font-bold text-3xl text-emerald-700 ml-2">${days}</span> วัน</div>`;
+            showResult(resBox, resultHTML, 'emerald');
+        }
+
+        function showResult(element, htmlContent, colorScheme) {
+            element.innerHTML = htmlContent;
+            element.classList.remove('hidden');
+            element.className = `result-box mt-4 p-4 bg-${colorScheme}-100/70 text-${colorScheme}-900 rounded-lg text-center shadow-sm`;
+        }
+    </script>
+</body>
+</html>
