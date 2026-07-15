@@ -17,6 +17,7 @@
             animation: rainbow-bg 15s ease infinite;
             background: linear-gradient(124deg, #ffc8dd, #ffafcc, #bde0fe, #a2d2ff, #cdb4db);
             background-size: 600% 600%;
+            min-height: 100vh;
         }
 
         @keyframes rainbow-bg {
@@ -41,7 +42,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             <!-- ========================================== -->
-            <!-- ส่วนที่ 1-3: คำนวณชั่วโมงงานและเวลา -->
+            <!-- ส่วนที่ 1-3: คำนวณชั่วโมงงานและเวลา (ด้านซ้าย) -->
             <!-- ========================================== -->
             <div class="bg-white/70 backdrop-blur-sm rounded-2xl shadow-sm border border-white/50 p-6">
                 <div class="flex items-center mb-4 text-blue-700">
@@ -102,24 +103,26 @@
             </div>
 
             <!-- ========================================== -->
-            <!-- ส่วนที่ 4: คำนวณวันเดือนปี -->
+            <!-- ส่วนที่ 4: คำนวณวันเดือนปี (ด้านขวา) -->
             <!-- ========================================== -->
-            <div class="bg-white/70 backdrop-blur-sm rounded-2xl shadow-sm border border-white/50 p-6">
+            <div class="bg-white/70 backdrop-blur-sm rounded-2xl shadow-sm border border-white/50 p-6 h-fit">
                 <div class="flex items-center mb-4 text-emerald-700">
                     <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                    <h2 class="text-xl font-medium">คำนวณส่วนต่าง วัน/เดือน/ปี</h2>
+                    <h2 class="text-xl font-medium">จัดการวัน/เดือน/ปี</h2>
                 </div>
 
-                <div class="bg-white/50 p-4 rounded-xl h-full">
-                    <p class="text-sm text-gray-600 mb-4">หาส่วนต่างระหว่าง 2 วันที่ ออกมาเป็นจำนวน ปี เดือน และวัน (คำนวณทันทีเมื่อเลือกวันที่)</p>
+                <!-- 1. หาส่วนต่างระหว่าง 2 วันที่ -->
+                <div class="bg-white/50 p-4 rounded-xl mb-6">
+                    <h3 class="text-sm font-medium text-gray-700 mb-2">1. ส่วนต่างระหว่างวันที่</h3>
+                    <p class="text-xs text-gray-500 mb-4">หาส่วนต่างออกมาเป็นจำนวน ปี เดือน และวัน</p>
                     
                     <div class="space-y-4 mb-5">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">วันที่เริ่มต้น</label>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">วันที่เริ่มต้น</label>
                             <input type="date" id="dateStart" class="w-full border-gray-300 rounded-lg p-2 border focus:ring-emerald-500 focus:border-emerald-500">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">วันที่สิ้นสุด</label>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">วันที่สิ้นสุด</label>
                             <input type="date" id="dateEnd" class="w-full border-gray-300 rounded-lg p-2 border focus:ring-emerald-500 focus:border-emerald-500">
                         </div>
                     </div>
@@ -127,6 +130,27 @@
                     <div id="dateDiffResult" class="result-box hidden mt-4 p-4 bg-emerald-100/70 text-emerald-900 rounded-lg text-center">
                     </div>
                 </div>
+
+                <!-- 2. วันที่ตั้งต้น บวก/ลบ จำนวนวัน (ฟังก์ชันใหม่) -->
+                <div class="bg-white/50 p-4 rounded-xl">
+                    <h3 class="text-sm font-medium text-gray-700 mb-2">2. บวก/ลบ จำนวนวันจากวันที่</h3>
+                    <p class="text-xs text-gray-500 mb-4">ใส่วันที่ตั้งต้น แล้วบวกด้วยจำนวนวัน เพื่อหาวันที่ในอนาคต</p>
+                    
+                    <div class="space-y-4 mb-5">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">วันที่ตั้งต้น</label>
+                            <input type="date" id="baseDate" class="w-full border-gray-300 rounded-lg p-2 border focus:ring-emerald-500 focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">จำนวนวันที่ต้องการบวก (ใส่ค่าติดลบได้)</label>
+                            <input type="number" id="addDays" placeholder="เช่น 15, 30 หรือ -7" class="w-full border-gray-300 rounded-lg p-2 border focus:ring-emerald-500 focus:border-emerald-500">
+                        </div>
+                    </div>
+                    
+                    <div id="addDateResult" class="result-box hidden mt-4 p-4 bg-emerald-100/70 text-emerald-900 rounded-lg text-center">
+                    </div>
+                </div>
+
             </div>
 
         </div>
@@ -138,16 +162,25 @@
 
     <script>
         window.onload = () => {
+            // Event listeners ฝั่งเวลา
             document.getElementById('timeStart').addEventListener('input', calculateTimeDiff);
             document.getElementById('timeEnd').addEventListener('input', calculateTimeDiff);
             document.getElementById('baseTime').addEventListener('input', calculateSubTime);
             document.getElementById('subDuration').addEventListener('input', calculateSubTime);
             document.getElementById('addBaseTime').addEventListener('input', calculateAddTime);
             document.getElementById('addDuration').addEventListener('input', calculateAddTime);
+            
+            // Event listeners ฝั่งวันที่
             document.getElementById('dateStart').addEventListener('input', calculateDateDiff);
             document.getElementById('dateEnd').addEventListener('input', calculateDateDiff);
+            // Event listener สำหรับฟังก์ชันใหม่
+            document.getElementById('baseDate').addEventListener('input', calculateAddDate);
+            document.getElementById('addDays').addEventListener('input', calculateAddDate);
         };
 
+        // ==========================================
+        // ฟังก์ชันคำนวณเวลา (ซ้าย)
+        // ==========================================
         function calculateTimeDiff() {
             const t1 = document.getElementById('timeStart').value;
             const t2 = document.getElementById('timeEnd').value;
@@ -192,6 +225,9 @@
             showResult(resBox, `<div class="text-sm text-gray-600 mb-1">เวลาใหม่คือ:</div> <span class="text-2xl font-bold">${outH}:${outM}</span> น.`, 'blue');
         }
 
+        // ==========================================
+        // ฟังก์ชันคำนวณวันที่ (ขวา)
+        // ==========================================
         function calculateDateDiff() {
             const d1Str = document.getElementById('dateStart').value;
             const d2Str = document.getElementById('dateEnd').value;
@@ -203,12 +239,47 @@
             let years = end.getFullYear() - start.getFullYear();
             let months = end.getMonth() - start.getMonth();
             let days = end.getDate() - start.getDate();
-            if (days < 0) { months--; const prevMonth = new Date(end.getFullYear(), end.getMonth(), 0); days += prevMonth.getDate(); }
+            if (days < 0) { 
+                months--; 
+                const prevMonth = new Date(end.getFullYear(), end.getMonth(), 0); 
+                days += prevMonth.getDate(); 
+            }
             if (months < 0) { years--; months += 12; }
             let resultHTML = `<div class="font-medium mb-2 text-emerald-900">ระยะห่างทั้งหมด:</div><div class="text-lg bg-white/50 py-3 rounded-lg border border-emerald-100"><span class="font-bold text-3xl text-emerald-700">${years}</span> ปี <span class="font-bold text-3xl text-emerald-700 ml-2">${months}</span> เดือน <span class="font-bold text-3xl text-emerald-700 ml-2">${days}</span> วัน</div>`;
             showResult(resBox, resultHTML, 'emerald');
         }
 
+        function calculateAddDate() {
+            const baseDateStr = document.getElementById('baseDate').value;
+            const addDaysStr = document.getElementById('addDays').value;
+            const resBox = document.getElementById('addDateResult');
+            
+            // ตรวจสอบว่ากรอกข้อมูลครบหรือไม่
+            if (!baseDateStr || addDaysStr === '') { 
+                resBox.classList.add('hidden'); 
+                return; 
+            }
+            
+            const baseDate = new Date(baseDateStr);
+            const daysToAdd = parseInt(addDaysStr, 10);
+            
+            // ทำการบวกวันเข้าไป (ใช้ setDate จะคำนวณข้ามเดือน/ข้ามปีให้อัตโนมัติ)
+            baseDate.setDate(baseDate.getDate() + daysToAdd);
+            
+            // แปลงรูปแบบวันที่ให้แสดงผลเป็นภาษาไทย
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const formattedDate = baseDate.toLocaleDateString('th-TH', options);
+            
+            let resultHTML = `
+                <div class="font-medium mb-2 text-emerald-900">ผลลัพธ์วันที่:</div>
+                <div class="text-lg bg-white/50 py-3 px-2 rounded-lg border border-emerald-100 font-bold text-emerald-700">
+                    ${formattedDate}
+                </div>
+            `;
+            showResult(resBox, resultHTML, 'emerald');
+        }
+
+        // ฟังก์ชันช่วยเหลือสำหรับแสดงผล UI
         function showResult(element, htmlContent, colorScheme) {
             element.innerHTML = htmlContent;
             element.classList.remove('hidden');
