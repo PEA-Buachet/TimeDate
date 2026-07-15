@@ -118,11 +118,11 @@
                     
                     <div class="space-y-4 mb-5">
                         <div>
-                            <label class="block text-xs font-medium text-gray-700 mb-1">วันที่เริ่มต้น</label>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">วันที่เริ่มต้น</label>
                             <input type="date" id="dateStart" class="w-full border-gray-300 rounded-lg p-2 border focus:ring-emerald-500 focus:border-emerald-500">
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-gray-700 mb-1">วันที่สิ้นสุด</label>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">วันที่สิ้นสุด</label>
                             <input type="date" id="dateEnd" class="w-full border-gray-300 rounded-lg p-2 border focus:ring-emerald-500 focus:border-emerald-500">
                         </div>
                     </div>
@@ -138,11 +138,11 @@
                     
                     <div class="space-y-4 mb-5">
                         <div>
-                            <label class="block text-xs font-medium text-gray-700 mb-1">วันที่ตั้งต้น</label>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">วันที่ตั้งต้น</label>
                             <input type="date" id="baseDate" class="w-full border-gray-300 rounded-lg p-2 border focus:ring-emerald-500 focus:border-emerald-500">
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-gray-700 mb-1">จำนวนวันที่ต้องการบวก (ใส่ค่าติดลบได้)</label>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">จำนวนวันที่ต้องการบวก (ใส่ค่าติดลบได้)</label>
                             <input type="number" id="addDays" placeholder="เช่น 15, 30 หรือ -7" class="w-full border-gray-300 rounded-lg p-2 border focus:ring-emerald-500 focus:border-emerald-500">
                         </div>
                     </div>
@@ -173,7 +173,6 @@
             // Event listeners ฝั่งวันที่
             document.getElementById('dateStart').addEventListener('input', calculateDateDiff);
             document.getElementById('dateEnd').addEventListener('input', calculateDateDiff);
-            // Event listener สำหรับฟังก์ชันใหม่
             document.getElementById('baseDate').addEventListener('input', calculateAddDate);
             document.getElementById('addDays').addEventListener('input', calculateAddDate);
         };
@@ -232,9 +231,19 @@
             const d1Str = document.getElementById('dateStart').value;
             const d2Str = document.getElementById('dateEnd').value;
             const resBox = document.getElementById('dateDiffResult');
+            
             if (!d1Str || !d2Str) { resBox.classList.add('hidden'); return; }
-            let start = new Date(d1Str);
-            let end = new Date(d2Str);
+            
+            let [y1, m1, d1] = d1Str.split('-').map(Number);
+            let [y2, m2, d2] = d2Str.split('-').map(Number);
+            
+            // ดักจับถ้าผู้ใช้พิมพ์ปีมาเป็น พ.ศ. ให้ลบ 543 เพื่อให้การคำนวณวันแม่นยำ
+            if (y1 > 2400) y1 -= 543;
+            if (y2 > 2400) y2 -= 543;
+            
+            let start = new Date(y1, m1 - 1, d1);
+            let end = new Date(y2, m2 - 1, d2);
+            
             if (start > end) { [start, end] = [end, start]; }
             let years = end.getFullYear() - start.getFullYear();
             let months = end.getMonth() - start.getMonth();
@@ -250,25 +259,39 @@
         }
 
         function calculateAddDate() {
-            const baseDateStr = document.getElementById('baseDate').value;
+            const dateStr = document.getElementById('baseDate').value;
             const addDaysStr = document.getElementById('addDays').value;
             const resBox = document.getElementById('addDateResult');
             
-            // ตรวจสอบว่ากรอกข้อมูลครบหรือไม่
-            if (!baseDateStr || addDaysStr === '') { 
+            if (!dateStr || addDaysStr === '') { 
                 resBox.classList.add('hidden'); 
                 return; 
             }
             
-            const baseDate = new Date(baseDateStr);
+            let [y, m, d] = dateStr.split('-').map(Number);
+            
+            // ตรวจสอบหากผู้ใช้พิมพ์ปี พ.ศ. (เช่น 2567) ให้แปลงเป็น ค.ศ. ก่อน 
+            // เพื่อให้ระบบคำนวณวันอธิกสุรทิน (ก.พ. มี 28 หรือ 29 วัน) ได้ถูกต้อง 100%
+            if (y > 2400) {
+                y -= 543;
+            }
+            
+            const baseDate = new Date(y, m - 1, d);
             const daysToAdd = parseInt(addDaysStr, 10);
             
-            // ทำการบวกวันเข้าไป (ใช้ setDate จะคำนวณข้ามเดือน/ข้ามปีให้อัตโนมัติ)
+            // ทำการบวกวันเข้าไป
             baseDate.setDate(baseDate.getDate() + daysToAdd);
             
-            // แปลงรูปแบบวันที่ให้แสดงผลเป็นภาษาไทย
-            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            const formattedDate = baseDate.toLocaleDateString('th-TH', options);
+            // สร้างอาเรย์สำหรับแสดงผล เพื่อบังคับให้แสดงเป็น พ.ศ. เสมอ (ไม่ง้อการตั้งค่าเบราว์เซอร์)
+            const thaiDays = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+            const thaiMonths = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+            
+            const dayName = thaiDays[baseDate.getDay()];
+            const dateNum = baseDate.getDate();
+            const monthName = thaiMonths[baseDate.getMonth()];
+            const thaiYear = baseDate.getFullYear() + 543; // บวกกลับเป็น พ.ศ.
+            
+            const formattedDate = `วัน${dayName}ที่ ${dateNum} ${monthName} พ.ศ. ${thaiYear}`;
             
             let resultHTML = `
                 <div class="font-medium mb-2 text-emerald-900">ผลลัพธ์วันที่:</div>
